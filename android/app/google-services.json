@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "17148021658",
+    "project_id": "zakupki-project-4c4e9",
+    "storage_bucket": "zakupki-project-4c4e9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:17148021658:android:88bb143b28703f044c0823",
+        "android_client_info": {
+          "package_name": "com.example.zakupki"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "17148021658-9qtchnsgkglkavmgf06lbmbmtpto5715.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.zakupki",
+            "certificate_hash": "c19291a6944b8e41ab50d782413623f257f5fca5"
+          }
+        },
+        {
+          "client_id": "17148021658-tvbk4r58om4u6t5lion12i6q9cjgi71e.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDoV5ZSgOhHQZkJfF2exxbouJZOC5foB7s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "17148021658-tvbk4r58om4u6t5lion12i6q9cjgi71e.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
