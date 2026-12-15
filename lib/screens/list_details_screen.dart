@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/firestore_service.dart';
@@ -25,8 +26,59 @@ class _ListDetailsScreenState extends State<ListDetailsScreen> {
   void _addItem() async {
     final text = _itemController.text.trim();
     if (text.isEmpty) return;
+
     _itemController.clear();
-    await _firestoreService.addItem(widget.listId, text, widget.userId);
+
+    // Na razie ilość = 1, jednostka = sztuki.
+    await _firestoreService.addItem(
+      widget.listId,
+      text,
+      widget.userId,
+      1.0,
+      'szt',
+    );
+  }
+
+  @override
+  void dispose() {
+    _itemController.dispose();
+    super.dispose();
+  }
+
+  Color _statusColor(String status) {
+    switch (status) {
+      case 'bought':
+        return Colors.green;
+      case 'inCart':
+        return Colors.orange;
+      case 'toBuy':
+      default:
+        return Colors.grey;
+    }
+  }
+
+  IconData _statusIcon(String status) {
+    switch (status) {
+      case 'bought':
+        return Icons.check_circle;
+      case 'inCart':
+        return Icons.shopping_cart;
+      case 'toBuy':
+      default:
+        return Icons.radio_button_unchecked;
+    }
+  }
+
+  String _statusLabel(String status) {
+    switch (status) {
+      case 'bought':
+        return 'Kupione';
+      case 'inCart':
+        return 'W koszyku';
+      case 'toBuy':
+      default:
+        return 'Do kupienia';
+    }
   }
 
   @override
@@ -62,11 +114,23 @@ class _ListDetailsScreenState extends State<ListDetailsScreen> {
               stream: _firestoreService.getListItems(widget.listId),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
                 }
+
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Text('Błąd pobierania produktów: ${snapshot.error}'),
+                  );
+                }
+
                 final items = snapshot.data?.docs ?? [];
+
                 if (items.isEmpty) {
-                  return const Center(child: Text('Lista jest pusta.'));
+                  return const Center(
+                    child: Text('Lista jest pusta.'),
+                  );
                 }
 
                 return ListView.builder(
@@ -74,27 +138,42 @@ class _ListDetailsScreenState extends State<ListDetailsScreen> {
                   itemBuilder: (context, index) {
                     final item = items[index];
                     final data = item.data() as Map<String, dynamic>;
-                    final isBought = data['isBought'] ?? false;
+
+                    final status = data['status'] ?? 'toBuy';
+                    final isBought = status == 'bought';
 
                     return ListTile(
-                      leading: Checkbox(
-                        value: isBought,
-                        onChanged: (_) => _firestoreService.toggleItem(
+                      leading: IconButton(
+                        icon: Icon(
+                          _statusIcon(status),
+                          color: _statusColor(status),
+                        ),
+                        tooltip: _statusLabel(status),
+                        onPressed: () => _firestoreService.toggleItem(
                           widget.listId,
                           item.id,
-                          isBought,
+                          status,
                         ),
                       ),
                       title: Text(
                         data['title'] ?? '',
                         style: TextStyle(
-                          decoration: isBought ? TextDecoration.lineThrough : null,
+                          decoration: isBought
+                              ? TextDecoration.lineThrough
+                              : null,
                           color: isBought ? Colors.grey : null,
                         ),
                       ),
+                      subtitle: Text(_statusLabel(status)),
                       trailing: IconButton(
-                        icon: const Icon(Icons.delete_outline, color: Colors.red),
-                        onPressed: () => _firestoreService.deleteItem(widget.listId, item.id),
+                        icon: const Icon(
+                          Icons.delete_outline,
+                          color: Colors.red,
+                        ),
+                        onPressed: () => _firestoreService.deleteItem(
+                          widget.listId,
+                          item.id,
+                        ),
                       ),
                     );
                   },

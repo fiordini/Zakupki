@@ -1,3 +1,4 @@
+import 'dart:ffi';
 import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
@@ -57,23 +58,45 @@ class FirestoreService {
   }
 
   // Dodawanie produktu do listy
-  Future<void> addItem(String listId, String title, String uid) async {
+  Future<void> addItem(String listId, String title, String uid, double quantity, String unit) async {
     await _db.collection('shopping_lists').doc(listId).collection('items').add({
       'title': title,
-      'isBought': false,
+      'quantity': quantity,
+      'unit': unit,
+      'status': 'toBuy',
       'addedBy': uid,
       'createdAt': FieldValue.serverTimestamp(),
     });
   }
 
-  // Odhaczanie / przywracanie produktu
-  Future<void> toggleItem(String listId, String itemId, bool currentStatus) async {
+  // Zmiana statusu produktu
+  Future<void> toggleItem(
+      String listId,
+      String itemId,
+      String currentStatus,
+      ) async {
+    String newStatus;
+
+    switch (currentStatus) {
+      case 'toBuy':
+        newStatus = 'inCart';
+        break;
+      case 'inCart':
+        newStatus = 'bought';
+        break;
+      case 'bought':
+        newStatus = 'toBuy';
+        break;
+      default:
+        throw Exception('Nieznany status produktu: $currentStatus');
+    }
+
     await _db
         .collection('shopping_lists')
         .doc(listId)
         .collection('items')
         .doc(itemId)
-        .update({'isBought': !currentStatus});
+        .update({'status': newStatus});
   }
 
   // Usuwanie produktu
